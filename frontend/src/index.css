@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+@layer components {
+  .card {
+    @apply bg-crypto-card border border-crypto-border rounded-lg p-4;
+  }
+
+  .btn-primary {
+    @apply bg-crypto-primary hover:bg-blue-500 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+
+  .btn-secondary {
+    @apply bg-crypto-card hover:bg-gray-700 text-gray-300 font-medium py-2 px-4 rounded-lg border border-crypto-border transition-colors;
+  }
+
+  .price-up {
+    @apply text-crypto-green;
+  }
+
+  .price-down {
+    @apply text-crypto-red;
+  }
+
+  .table-header {
+    @apply text-xs uppercase text-gray-400 font-semibold;
+  }
+
+  .shimmer {
+    @apply animate-pulse bg-crypto-border rounded;
+  }
+}
+
+/* 스크롤바 스타일 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+/* 숫자 폰트 */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
