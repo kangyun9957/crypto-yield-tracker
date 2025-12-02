@@ -8,6 +8,10 @@ import defiRoutes from './routes/defi';
 import airdropRoutes from './routes/airdrops';
 import predictionRoutes from './routes/prediction';
 import newsRoutes from './routes/news';
+import degenRoutes from './routes/degen';
+import alertRoutes from './routes/alerts';
+import portfolioRoutes from './routes/portfolio';
+import { startAlertChecker } from './services/alert-checker';
 
 dotenv.config();
 
@@ -31,6 +35,9 @@ app.use('/api/defi', defiRoutes);
 app.use('/api/airdrops', airdropRoutes);
 app.use('/api/prediction', predictionRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/degen', degenRoutes);
+app.use('/api/alerts', alertRoutes);
+app.use('/api/portfolio', portfolioRoutes);
 
 // 헬스 체크
 app.get('/api/health', (req, res) => {
@@ -50,6 +57,9 @@ app.use((err: Error, req: express.Request, res: express.Response, next: express.
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+
+  // 알림 체커 시작 (30초 간격)
+  startAlertChecker(30000);
   console.log('Available endpoints:');
   console.log('  GET /api/health');
   console.log('  GET /api/market/overview');
@@ -65,4 +75,16 @@ app.listen(PORT, () => {
   console.log('  GET /api/airdrops/active');
   console.log('  GET /api/prediction/:tokenId');
   console.log('  GET /api/news');
+  console.log('  --- Degen Features ---');
+  console.log('  GET /api/degen/airdrops/live');
+  console.log('  GET /api/degen/airdrops/funded');
+  console.log('  GET /api/degen/airdrops/no-token');
+  console.log('  GET /api/degen/tokens/trending');
+  console.log('  GET /api/degen/tokens/new/:chain');
+  console.log('  GET /api/degen/tokens/security/:chain/:address');
+  console.log('  GET /api/degen/gas');
+  console.log('  GET /api/degen/fear-greed');
+  console.log('  GET /api/degen/whales/token/:address');
+  console.log('  GET /api/degen/whales/eth');
+  console.log('  GET /api/degen/wallet/:address');
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCryptoSearch } from '../../hooks/useCrypto';
+import { useUnreadCount } from '../../hooks/useAlerts';
 
 export function Header() {
   const location = useLocation();
@@ -8,11 +9,15 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
   const { data: searchResults } = useCryptoSearch(searchQuery);
+  const { data: unreadCount } = useUnreadCount();
 
   const navItems = [
     { path: '/', label: '대시보드' },
+    { path: '/portfolio', label: '포트폴리오' },
     { path: '/defi', label: 'DeFi 수익률' },
     { path: '/airdrops', label: '에어드랍' },
+    { path: '/scanner', label: '토큰 스캐너' },
+    { path: '/alerts', label: '알림', badge: unreadCount },
   ];
 
   const handleSearch = (e: React.FormEvent) => {
@@ -42,13 +47,18 @@ export function Header() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors relative ${
                   location.pathname === item.path
                     ? 'bg-crypto-card text-white'
                     : 'text-gray-400 hover:text-white hover:bg-crypto-card/50'
                 }`}
               >
                 {item.label}
+                {item.badge && item.badge > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-crypto-red text-white text-xs rounded-full flex items-center justify-center">
+                    {item.badge > 9 ? '9+' : item.badge}
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

@@ -4,6 +4,8 @@ import { PriceChart } from '../components/coin/PriceChart';
 import { CoinInfo } from '../components/coin/CoinInfo';
 import { CoinPools } from '../components/coin/CoinPools';
 import { Prediction } from '../components/coin/Prediction';
+import { RiskMetrics } from '../components/coin/RiskMetrics';
+import { TechnicalAnalysis } from '../components/coin/TechnicalAnalysis';
 import { Loading } from '../components/common/Loading';
 
 export function CoinDetail() {
@@ -44,10 +46,12 @@ export function CoinDetail() {
         <div className="lg:col-span-2 space-y-6">
           <CoinInfo coin={coin} />
           <PriceChart coinId={coin.id} />
+          <TechnicalAnalysis coinId={coin.id} />
         </div>
 
         {/* 사이드바 */}
         <div className="space-y-6">
+          <RiskMetrics coinId={coin.id} />
           <Prediction coinId={coin.id} />
           <CoinPools symbol={coin.symbol} />
         </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useYieldPools, useChains } from '../../hooks/useDefi';
+import { useYieldPools } from '../../hooks/useDefi';
 import { TableSkeleton } from '../common/Loading';
 import type { DEXPool } from '../../types';
 
@@ -16,7 +16,6 @@ export function PoolTable() {
   const [showStableOnly, setShowStableOnly] = useState(false);
 
   const { data: pools, isLoading, error } = useYieldPools(200);
-  const { data: chains } = useChains();
 
   if (isLoading) {
     return <TableSkeleton rows={15} cols={6} />;

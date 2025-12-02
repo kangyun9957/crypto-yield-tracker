@@ -9,13 +9,14 @@ function formatTVL(num: number): string {
   return `$${num.toFixed(0)}`;
 }
 
-export function TopPools() {
-  const { data: pools, isLoading, error } = useTopAPYPools(500000, 10);
+export function TopPools({ expanded = false }: { expanded?: boolean }) {
+  const displayCount = expanded ? 15 : 10;
+  const { data: pools, isLoading, error } = useTopAPYPools(500000, displayCount);
 
   if (isLoading) {
     return (
-      <div className="card">
-        <h3 className="text-lg font-semibold mb-4">최고 수익률 풀</h3>
+      <div className={expanded ? '' : 'card'}>
+        {!expanded && <h3 className="text-lg font-semibold mb-4">최고 수익률 풀</h3>}
         <Loading />
       </div>
     );
@@ -23,6 +24,44 @@ export function TopPools() {
 
   if (error || !pools || pools.length === 0) {
     return null;
+  }
+
+  // 확장 버전 - 테이블 형태로 더 많은 정보 표시
+  if (expanded) {
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-gray-400 border-b border-crypto-border">
+              <th className="pb-3 font-medium">풀</th>
+              <th className="pb-3 font-medium">체인</th>
+              <th className="pb-3 font-medium">프로토콜</th>
+              <th className="pb-3 font-medium text-right">APY</th>
+              <th className="pb-3 font-medium text-right">TVL</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-crypto-border/50">
+            {pools.map((pool: DEXPool) => (
+              <tr key={pool.pool} className="hover:bg-crypto-dark/30 transition-colors">
+                <td className="py-3">
+                  <span className="font-medium text-white">{pool.symbol}</span>
+                </td>
+                <td className="py-3">
+                  <span className="text-xs px-2 py-0.5 rounded bg-crypto-border text-gray-300 capitalize">
+                    {pool.chain}
+                  </span>
+                </td>
+                <td className="py-3 text-gray-400">{pool.project}</td>
+                <td className="py-3 text-right">
+                  <span className="font-bold text-crypto-green">{pool.apy.toFixed(2)}%</span>
+                </td>
+                <td className="py-3 text-right text-gray-400">{formatTVL(pool.tvlUsd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   }
 
   return (

@@ -8,13 +8,6 @@ function formatAmount(amount: number | null): string {
   return `$${amount.toLocaleString()}`;
 }
 
-function formatDate(timestamp: number): string {
-  return new Date(timestamp * 1000).toLocaleDateString('ko-KR', {
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
 export function RaisesList() {
   const { data: raises, isLoading, error } = useLatestRaises();
 

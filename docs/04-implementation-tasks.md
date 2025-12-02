@@ -109,6 +109,35 @@
 
 ---
 
+## Phase 4.5: Web3 Degen 기능 (신규)
+
+### Task 4.5.1: 백엔드 Degen API 서비스
+- [x] airdrop-api.ts - 외부 에어드랍 API 연동
+- [x] token-scanner.ts - DEX Screener, GoPlusLabs 연동
+- [x] gas-tracker.ts - 멀티체인 가스 추적
+- [x] whale-tracker.ts - 고래 트랜잭션 모니터링
+
+### Task 4.5.2: 백엔드 Degen 라우트
+- [x] /api/degen/airdrops/* 라우트
+- [x] /api/degen/tokens/* 라우트
+- [x] /api/degen/gas 라우트
+- [x] /api/degen/whales/* 라우트
+
+### Task 4.5.3: 프론트엔드 Degen 훅
+- [x] useDegen.ts - Degen API React Query 훅
+
+### Task 4.5.4: 프론트엔드 Degen 페이지/컴포넌트
+- [x] TokenScanner 페이지 - 토큰 스캐닝 및 보안 체크
+- [x] GasWidget, GasCard, FearGreedCard 컴포넌트
+- [x] AlphaAlerts 컴포넌트 - 대시보드 알파 알림
+
+### Task 4.5.5: 기존 페이지 개선
+- [x] 에어드랍 페이지 Alpha 뷰 추가 (외부 API 연동)
+- [x] 대시보드에 Alpha Alerts, Gas, Fear&Greed 위젯 추가
+- [x] 네비게이션에 토큰 스캐너 메뉴 추가
+
+---
+
 ## Phase 5: 테스트 및 배포
 
 ### Task 5.1: 테스트

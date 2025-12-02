@@ -5,6 +5,9 @@ import { Dashboard } from './pages/Dashboard';
 import { CoinDetail } from './pages/CoinDetail';
 import { DeFi } from './pages/DeFi';
 import { Airdrops } from './pages/Airdrops';
+import { TokenScanner } from './pages/TokenScanner';
+import { Alerts } from './pages/Alerts';
+import { Portfolio } from './pages/Portfolio';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +30,9 @@ function App() {
               <Route path="/coin/:id" element={<CoinDetail />} />
               <Route path="/defi" element={<DeFi />} />
               <Route path="/airdrops" element={<Airdrops />} />
+              <Route path="/scanner" element={<TokenScanner />} />
+              <Route path="/alerts" element={<Alerts />} />
+              <Route path="/portfolio" element={<Portfolio />} />
             </Routes>
           </main>
           <footer className="border-t border-crypto-border py-6 mt-12">
