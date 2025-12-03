@@ -148,16 +148,17 @@ export async function getRecentFundedProjects(): Promise<any[]> {
     const raises = response.data?.raises || [];
     console.log('[Funded] Total raises received:', raises.length);
 
+    // DeFiLlama API returns amount in millions (e.g., 3.1 = $3.1M)
     const recentRaises = raises
       .filter((r: any) => {
-        // 금액이 100만 달러 이상
-        return r.amount && r.amount >= 1000000;
+        // 금액이 1백만 달러 이상 (API에서 백만 달러 단위로 반환)
+        return r.amount && r.amount >= 1;
       })
       .sort((a: any, b: any) => (b.date || 0) - (a.date || 0))
       .slice(0, 50)
       .map((r: any) => ({
         name: r.name,
-        amount: r.amount,
+        amount: r.amount * 1000000, // Convert to actual USD
         round: r.round || 'Unknown',
         date: r.date ? new Date(r.date * 1000).toISOString() : null,
         category: r.category || r.categoryGroup || 'Unknown',
@@ -165,7 +166,8 @@ export async function getRecentFundedProjects(): Promise<any[]> {
         leadInvestors: r.leadInvestors || [],
         otherInvestors: r.otherInvestors || [],
         source: r.source,
-        airdropPotential: r.amount >= 50000000 ? 'HIGH' : r.amount >= 10000000 ? 'MEDIUM' : 'LOW',
+        // 50M+ = HIGH, 10M+ = MEDIUM, else LOW (amount is in millions)
+        airdropPotential: r.amount >= 50 ? 'HIGH' : r.amount >= 10 ? 'MEDIUM' : 'LOW',
       }));
 
     console.log('[Funded] Filtered raises:', recentRaises.length, 'items');
@@ -190,8 +192,9 @@ export async function getNoTokenProtocols(): Promise<any[]> {
     const response = await axios.get('https://api.llama.fi/protocols');
     const protocols = response.data || [];
 
+    // Filter protocols without a token (symbol is null, undefined, or "-")
     const noTokenProtocols = protocols
-      .filter((p: any) => !p.symbol && p.tvl > 10000000)
+      .filter((p: any) => (!p.symbol || p.symbol === '-') && p.tvl > 10000000)
       .sort((a: any, b: any) => b.tvl - a.tvl)
       .slice(0, 50)
       .map((p: any) => ({

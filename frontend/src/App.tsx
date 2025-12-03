@@ -8,6 +8,7 @@ import { Airdrops } from './pages/Airdrops';
 import { TokenScanner } from './pages/TokenScanner';
 import { Alerts } from './pages/Alerts';
 import { Portfolio } from './pages/Portfolio';
+import { Research } from './pages/Research';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,6 +34,7 @@ function App() {
               <Route path="/scanner" element={<TokenScanner />} />
               <Route path="/alerts" element={<Alerts />} />
               <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/research" element={<Research />} />
             </Routes>
           </main>
           <footer className="border-t border-crypto-border py-6 mt-12">

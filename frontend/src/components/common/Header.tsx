@@ -14,6 +14,7 @@ export function Header() {
   const navItems = [
     { path: '/', label: '대시보드' },
     { path: '/portfolio', label: '포트폴리오' },
+    { path: '/research', label: '리서치' },
     { path: '/defi', label: 'DeFi 수익률' },
     { path: '/airdrops', label: '에어드랍' },
     { path: '/scanner', label: '토큰 스캐너' },

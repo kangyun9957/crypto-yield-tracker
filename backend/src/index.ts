@@ -11,6 +11,7 @@ import newsRoutes from './routes/news';
 import degenRoutes from './routes/degen';
 import alertRoutes from './routes/alerts';
 import portfolioRoutes from './routes/portfolio';
+import researchRoutes from './routes/research';
 import { startAlertChecker } from './services/alert-checker';
 
 dotenv.config();
@@ -38,6 +39,7 @@ app.use('/api/news', newsRoutes);
 app.use('/api/degen', degenRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/portfolio', portfolioRoutes);
+app.use('/api/research', researchRoutes);
 
 // 헬스 체크
 app.get('/api/health', (req, res) => {
@@ -87,4 +89,8 @@ app.listen(PORT, () => {
   console.log('  GET /api/degen/whales/token/:address');
   console.log('  GET /api/degen/whales/eth');
   console.log('  GET /api/degen/wallet/:address');
+  console.log('  --- Research Analyst ---');
+  console.log('  GET /api/research/:coinId');
+  console.log('  GET /api/research/quick/:coinId');
+  console.log('  POST /api/research/compare');
 });

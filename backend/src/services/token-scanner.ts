@@ -54,41 +54,69 @@ const CHAIN_IDS: Record<string, string> = {
   solana: 'solana',
 };
 
-// DEX Screener에서 트렌딩 토큰
+// DEX Screener에서 트렌딩 토큰 (부스트된 토큰)
 export async function getTrendingTokens(chain?: string): Promise<TokenInfo[]> {
   const cacheKey = `trending_tokens_${chain || 'all'}`;
   const cached = cache.get<TokenInfo[]>(cacheKey);
   if (cached) return cached;
 
   try {
-    // DEX Screener 검색 API 사용
-    const response = await axios.get(
-      'https://api.dexscreener.com/latest/dex/search?q=trending',
+    // 1. 부스트된 토큰 목록 가져오기
+    const boostResponse = await axios.get(
+      'https://api.dexscreener.com/token-boosts/top/v1',
       { timeout: 10000 }
     );
 
-    let pairs = response.data.pairs || [];
+    let boostedTokens = boostResponse.data || [];
 
+    // 체인 필터링
     if (chain) {
-      pairs = pairs.filter((p: any) => p.chainId === chain);
+      boostedTokens = boostedTokens.filter((t: any) => t.chainId === chain);
     }
 
-    const tokens: TokenInfo[] = pairs
-      .slice(0, 50)
-      .map((p: any) => ({
-        name: p.baseToken?.name || 'Unknown',
-        symbol: p.baseToken?.symbol || '???',
-        address: p.baseToken?.address || '',
-        chain: p.chainId,
-        price: parseFloat(p.priceUsd) || 0,
-        priceChange24h: p.priceChange?.h24 || 0,
-        volume24h: p.volume?.h24 || 0,
-        liquidity: p.liquidity?.usd || 0,
-        fdv: p.fdv || 0,
-        pairCreatedAt: p.pairCreatedAt || 0,
-        dexId: p.dexId,
-        pairAddress: p.pairAddress,
-      }));
+    // 상위 20개만 처리 (API 호출 최소화)
+    boostedTokens = boostedTokens.slice(0, 20);
+
+    if (boostedTokens.length === 0) {
+      // 부스트된 토큰이 없으면 해당 체인의 신규 페어 반환
+      if (chain) {
+        return getNewPairs(chain);
+      }
+      return [];
+    }
+
+    // 2. 각 토큰의 상세 정보 가져오기 (병렬 처리)
+    const tokenAddresses: string[] = boostedTokens.map((t: any) => t.tokenAddress);
+    const uniqueAddresses: string[] = [...new Set(tokenAddresses)].slice(0, 15);
+
+    const tokenPromises = uniqueAddresses.map(async (address) => {
+      try {
+        const response = await axios.get(
+          `https://api.dexscreener.com/latest/dex/tokens/${address}`,
+          { timeout: 8000 }
+        );
+        return response.data.pairs?.[0] || null;
+      } catch {
+        return null;
+      }
+    });
+
+    const pairs = (await Promise.all(tokenPromises)).filter(Boolean);
+
+    const tokens: TokenInfo[] = pairs.map((p: any) => ({
+      name: p.baseToken?.name || 'Unknown',
+      symbol: p.baseToken?.symbol || '???',
+      address: p.baseToken?.address || '',
+      chain: p.chainId,
+      price: parseFloat(p.priceUsd) || 0,
+      priceChange24h: p.priceChange?.h24 || 0,
+      volume24h: p.volume?.h24 || 0,
+      liquidity: p.liquidity?.usd || 0,
+      fdv: p.fdv || 0,
+      pairCreatedAt: p.pairCreatedAt || 0,
+      dexId: p.dexId,
+      pairAddress: p.pairAddress,
+    }));
 
     cache.set(cacheKey, tokens);
     return tokens;
@@ -98,19 +126,34 @@ export async function getTrendingTokens(chain?: string): Promise<TokenInfo[]> {
   }
 }
 
-// DEX Screener에서 신규 페어
+// DEX Screener에서 인기 페어 (체인별)
 export async function getNewPairs(chain: string = 'ethereum'): Promise<TokenInfo[]> {
   const cacheKey = `new_pairs_${chain}`;
   const cached = cache.get<TokenInfo[]>(cacheKey);
   if (cached) return cached;
 
   try {
+    // 체인별 인기 검색어로 토큰 검색
+    const searchTerms: Record<string, string> = {
+      ethereum: 'pepe',
+      bsc: 'cake',
+      arbitrum: 'arb',
+      base: 'base',
+      polygon: 'matic',
+      optimism: 'op',
+      solana: 'sol',
+    };
+
+    const searchTerm = searchTerms[chain] || chain;
     const response = await axios.get(
-      `https://api.dexscreener.com/latest/dex/pairs/${chain}`,
+      `https://api.dexscreener.com/latest/dex/search?q=${searchTerm}`,
       { timeout: 10000 }
     );
 
-    const pairs = response.data.pairs || [];
+    let pairs = response.data.pairs || [];
+
+    // 해당 체인만 필터링
+    pairs = pairs.filter((p: any) => p.chainId === chain);
 
     const tokens: TokenInfo[] = pairs
       .filter((p: any) => p.liquidity?.usd > 10000) // 최소 유동성 필터
@@ -133,7 +176,7 @@ export async function getNewPairs(chain: string = 'ethereum'): Promise<TokenInfo
     cache.set(cacheKey, tokens);
     return tokens;
   } catch (error) {
-    console.error(`Failed to fetch new pairs for ${chain}:`, error);
+    console.error(`Failed to fetch pairs for ${chain}:`, error);
     return [];
   }
 }

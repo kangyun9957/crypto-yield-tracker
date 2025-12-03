@@ -704,3 +704,126 @@ export const alertApi = {
   // SSE 스트림 URL
   getStreamUrl: () => `/api/alerts/stream?userId=${getUserId()}`,
 };
+
+// ============ 리서치 애널리스트 API ============
+
+export interface ResearchScores {
+  technicalAnalysis: {
+    total: number;
+    momentum: number;
+    athPosition: number;
+    volumeTrend: number;
+  };
+  tokenomics: {
+    total: number;
+    marketCap: number;
+    circulatingRatio: number;
+    fdvRatio: number;
+    concentration: number;
+  };
+  onChain: {
+    total: number;
+    activeAddresses: number;
+    tvl: number;
+    networkGrowth: number;
+  };
+  fundamentals: {
+    total: number;
+    projectAge: number;
+    devActivity: number;
+    exchangeListing: number;
+    community: number;
+  };
+}
+
+export interface ResearchOutlook {
+  shortTerm: { bias: 'bullish' | 'neutral' | 'bearish'; summary: string };
+  midTerm: { bias: 'bullish' | 'neutral' | 'bearish'; summary: string };
+  longTerm: { bias: 'bullish' | 'neutral' | 'bearish'; summary: string };
+}
+
+export interface ResearchPeerComparison {
+  category: string;
+  peers: string[];
+  ranking: number;
+  totalInCategory: number;
+  vsAverage: string;
+}
+
+export interface ResearchRawData {
+  price: number;
+  marketCap: number;
+  volume24h: number;
+  ath: number;
+  athDate: string;
+  atl: number;
+  atlDate: string;
+  circulatingSupply: number;
+  totalSupply: number;
+  maxSupply: number | null;
+  fdv: number;
+  priceChange24h: number;
+  priceChange7d: number;
+  priceChange30d: number;
+  priceChange1y?: number;
+  marketCapRank: number;
+}
+
+export interface ResearchReport {
+  coinId: string;
+  symbol: string;
+  name: string;
+  image: string;
+  analyzedAt: string;
+  totalScore: number;
+  grade: 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D' | 'F';
+  scores: ResearchScores;
+  insights: string[];
+  risks: string[];
+  outlook: ResearchOutlook;
+  keyPriceDrivers: string[];
+  peerComparison: ResearchPeerComparison;
+  rawData: ResearchRawData;
+}
+
+export interface ResearchReportFull {
+  json: ResearchReport;
+  narrative: string;
+}
+
+export interface ResearchQuick {
+  coinId: string;
+  symbol: string;
+  name: string;
+  totalScore: number;
+  grade: string;
+  outlook: {
+    shortTerm: string;
+    midTerm: string;
+    longTerm: string;
+  };
+}
+
+export interface ResearchComparison {
+  coins: ResearchReport[];
+  comparison: {
+    highest: { coinId: string; score: number };
+    lowest: { coinId: string; score: number };
+    averageScore: number;
+    categoryLeaders: Record<string, string>;
+  };
+}
+
+export const researchApi = {
+  getReport: (coinId: string) =>
+    api.get<ResearchReportFull>(`/research/${coinId}`).then(res => res.data),
+
+  getReportJson: (coinId: string) =>
+    api.get<ResearchReport>(`/research/${coinId}`, { params: { format: 'json' } }).then(res => res.data),
+
+  getQuick: (coinId: string) =>
+    api.get<ResearchQuick>(`/research/quick/${coinId}`).then(res => res.data),
+
+  compare: (coinIds: string[]) =>
+    api.post<ResearchComparison>('/research/compare', { coinIds }).then(res => res.data),
+};

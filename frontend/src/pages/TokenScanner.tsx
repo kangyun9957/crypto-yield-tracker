@@ -27,10 +27,11 @@ function timeAgo(timestamp: number): string {
 }
 
 const CHAINS = [
+  { id: 'solana', name: 'Solana' },
   { id: 'ethereum', name: 'Ethereum' },
+  { id: 'base', name: 'Base' },
   { id: 'bsc', name: 'BSC' },
   { id: 'arbitrum', name: 'Arbitrum' },
-  { id: 'base', name: 'Base' },
   { id: 'polygon', name: 'Polygon' },
   { id: 'optimism', name: 'Optimism' },
 ];
@@ -70,7 +71,7 @@ function SecurityCheck({ chain, address }: { chain: string; address: string }) {
 }
 
 export function TokenScanner() {
-  const [selectedChain, setSelectedChain] = useState('ethereum');
+  const [selectedChain, setSelectedChain] = useState('solana');
   const [view, setView] = useState<'trending' | 'new'>('trending');
 
   const { data: trendingTokens, isLoading: loadingTrending } = useTrendingTokens(
